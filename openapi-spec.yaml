@@ -1,0 +1,502 @@
+openapi: 3.0.3
+info:
+  title: Role & User Management API
+  description: API quản lý vai trò và người dùng
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:3000/api
+    description: Development server
+
+tags:
+  - name: Roles
+    description: Quản lý vai trò
+  - name: Users
+    description: Quản lý người dùng
+  - name: Auth
+    description: Xác thực
+
+paths:
+  # ============================================
+  # ROLE ENDPOINTS
+  # ============================================
+  /roles:
+    get:
+      tags: [Roles]
+      summary: Lấy danh sách tất cả vai trò
+      responses:
+        '200':
+          description: Danh sách vai trò
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Role'
+    post:
+      tags: [Roles]
+      summary: Tạo vai trò mới
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleInput'
+      responses:
+        '201':
+          description: Vai trò đã được tạo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+
+  /roles/{id}:
+    get:
+      tags: [Roles]
+      summary: Lấy thông tin vai trò theo ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: r1
+      responses:
+        '200':
+          description: Thông tin vai trò
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+        '404':
+          description: Không tìm thấy vai trò
+
+  /roles/{id}/users:
+    get:
+      tags: [Roles]
+      summary: Lấy danh sách người dùng theo vai trò
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: r1
+          description: ID của vai trò (r1, r2, r3)
+        - name: status
+          in: query
+          schema:
+            type: boolean
+          description: Lọc theo trạng thái người dùng
+      responses:
+        '200':
+          description: Danh sách người dùng thuộc vai trò
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+        '404':
+          description: Không tìm thấy vai trò
+
+  /roles/{id}:
+    put:
+      tags: [Roles]
+      summary: Cập nhật thông tin vai trò
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: r1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleUpdate'
+      responses:
+        '200':
+          description: Vai trò đã được cập nhật
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+    delete:
+      tags: [Roles]
+      summary: Xóa vai trò
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: r1
+      responses:
+        '200':
+          description: Vai trò đã được xóa
+        '404':
+          description: Không tìm thấy vai trò
+
+  # ============================================
+  # USER ENDPOINTS
+  # ============================================
+  /users:
+    get:
+      tags: [Users]
+      summary: Lấy danh sách người dùng
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: boolean
+          description: Lọc theo trạng thái
+        - name: roleId
+          in: query
+          schema:
+            type: string
+          description: Lọc theo vai trò (r1, r2, r3)
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+          description: Số trang
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+          description: Số lượng trên mỗi trang
+      responses:
+        '200':
+          description: Danh sách người dùng
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+    post:
+      tags: [Users]
+      summary: Tạo người dùng mới
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserInput'
+      responses:
+        '201':
+          description: Người dùng đã được tạo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+
+  /users/{username}:
+    get:
+      tags: [Users]
+      summary: Lấy thông tin người dùng theo username
+      parameters:
+        - name: username
+          in: path
+          required: true
+          schema:
+            type: string
+          example: nguyenvana
+      responses:
+        '200':
+          description: Thông tin người dùng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: Không tìm thấy người dùng
+    put:
+      tags: [Users]
+      summary: Cập nhật thông tin người dùng
+      parameters:
+        - name: username
+          in: path
+          required: true
+          schema:
+            type: string
+          example: nguyenvana
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdate'
+      responses:
+        '200':
+          description: Người dùng đã được cập nhật
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+    delete:
+      tags: [Users]
+      summary: Xóa người dùng
+      parameters:
+        - name: username
+          in: path
+          required: true
+          schema:
+            type: string
+          example: nguyenvana
+      responses:
+        '200':
+          description: Người dùng đã được xóa
+        '404':
+          description: Không tìm thấy người dùng
+
+  /users/{username}/change-password:
+    put:
+      tags: [Users]
+      summary: Đổi mật khẩu
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: username
+          in: path
+          required: true
+          schema:
+            type: string
+          example: nguyenvana
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                oldPassword:
+                  type: string
+                newPassword:
+                  type: string
+              required:
+                - oldPassword
+                - newPassword
+      responses:
+        '200':
+          description: Mật khẩu đã được thay đổi
+        '401':
+          description: Mật khẩu cũ không đúng
+
+  /users/{username}/login:
+    post:
+      tags: [Users]
+      summary: Tăng số lần đăng nhập
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: username
+          in: path
+          required: true
+          schema:
+            type: string
+          example: nguyenvana
+      responses:
+        '200':
+          description: Số lần đăng nhập đã được cập nhật
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+
+  # ============================================
+  # AUTH ENDPOINTS
+  # ============================================
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Đăng nhập
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+              required:
+                - username
+                - password
+      responses:
+        '200':
+          description: Đăng nhập thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  token:
+                    type: string
+                  user:
+                    $ref: '#/components/schemas/User'
+        '401':
+          description: Sai tên đăng nhập hoặc mật khẩu
+
+# ============================================
+  # COMPONENTS / SCHEMAS
+# ============================================
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    # Role Schema
+    Role:
+      type: object
+      properties:
+        id:
+          type: string
+          example: r1
+        name:
+          type: string
+          example: Quản trị viên
+        description:
+          type: string
+          example: Toàn quyền quản lý hệ thống
+        creationAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - description
+
+    RoleInput:
+      type: object
+      properties:
+        id:
+          type: string
+          example: r4
+        name:
+          type: string
+          example: Kiểm duyệt viên
+        description:
+          type: string
+          example: Kiểm duyệt nội dung
+      required:
+        - id
+        - name
+        - description
+
+    RoleUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Moderator
+        description:
+          type: string
+          example: Kiểm duyệt và quản lý
+
+    # User Schema
+    User:
+      type: object
+      properties:
+        username:
+          type: string
+          example: nguyenvana
+        email:
+          type: string
+          format: email
+          example: vana@gmail.com
+        fullName:
+          type: string
+          example: Nguyễn Văn A
+        avatarUrl:
+          type: string
+          format: uri
+          example: https://i.sstatic.net/l60Hf.png
+        status:
+          type: boolean
+          example: true
+        loginCount:
+          type: integer
+          example: 15
+        role:
+          $ref: '#/components/schemas/Role'
+        creationAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - username
+        - email
+        - fullName
+
+    UserInput:
+      type: object
+      properties:
+        username:
+          type: string
+          example: newuser
+        password:
+          type: string
+          format: password
+          example: 123456
+        email:
+          type: string
+          format: email
+          example: newuser@gmail.com
+        fullName:
+          type: string
+          example: Người Mới
+        avatarUrl:
+          type: string
+          format: uri
+          example: https://i.sstatic.net/l60Hf.png
+        status:
+          type: boolean
+          example: true
+        roleId:
+          type: string
+          example: r3
+      required:
+        - username
+        - password
+        - email
+        - fullName
+        - roleId
+
+    UserUpdate:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          example: updated@gmail.com
+        fullName:
+          type: string
+          example: Tên Đã Cập Nhật
+        avatarUrl:
+          type: string
+          format: uri
+          example: https://new-avatar.png
+        status:
+          type: boolean
+          example: false
+        roleId:
+          type: string
+          example: r2
